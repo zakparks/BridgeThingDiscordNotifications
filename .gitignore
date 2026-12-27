@@ -1,0 +1,14 @@
+node_modules/
+dist/
+site/
+captures/
+.dev-extension/
+.DS_Store
+*.zip
+*.log
+*.tsbuildinfo
+/lab/*.png
+# Secrets
+*.env
+.env*
+token.json

@@ -1,0 +1,11 @@
+{
+  "author": "zakparks",
+  "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+  "source": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+  "icon": null,
+  "screenshots": [],
+  "categories": [
+    "tools"
+  ],
+  "min_libbridgething_version": "0.17.0"
+}

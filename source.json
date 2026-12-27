@@ -1,0 +1,8 @@
+{
+  "name": "Discord Notifications",
+  "description": "Discord notifications for the Car Thing, running BridgeThing.",
+  "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+  "icon": null,
+  "base_url": "https://zakparks.github.io/BridgeThingDiscordNotifications",
+  "recommended_sources": []
+}

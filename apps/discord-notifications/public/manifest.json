@@ -1,0 +1,60 @@
+{
+  "id": "01a2b99c-2b13-777d-bfea-fb582af6949c",
+  "name": "Discord Notifications",
+  "version": "0.1.0",
+  "description": "Pops up Discord messages from your PC over whatever is on the Car Thing.",
+  "settings": "settings.html",
+  "config": [
+    {
+      "type": "boolean",
+      "data": {
+        "key": "popups",
+        "label": "Pop up new messages",
+        "description": "Off: messages are only listed in the app.",
+        "default": true
+      }
+    },
+    {
+      "type": "number",
+      "data": {
+        "key": "popupSeconds",
+        "label": "Seconds on screen",
+        "min": 3,
+        "max": 30,
+        "step": 1,
+        "default": 8
+      }
+    },
+    {
+      "type": "boolean",
+      "data": {
+        "key": "hideText",
+        "label": "Hide message text",
+        "description": "Show who it is from, but not what it says.",
+        "default": false
+      }
+    },
+    {
+      "type": "string",
+      "data": {
+        "key": "apps",
+        "label": "Windows apps to show",
+        "description": "App names as Windows notifications show them, separated by commas. Used as a backup when Discord itself is not connected.",
+        "default": "Discord"
+      }
+    }
+  ],
+  "permissions": [],
+  "art": {
+    "heroPx": 248,
+    "thumbPx": 96
+  },
+  "overlay": "overlay.js",
+  "extension": {
+    "entry": "extension/desktop.mjs",
+    "permissions": [
+      "all"
+    ],
+    "api": 1
+  }
+}
