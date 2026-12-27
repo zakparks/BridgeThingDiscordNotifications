@@ -15,6 +15,9 @@ const DIR = process.env.DISCORD_NOTIFICATIONS_DIR || path.join(LOCAL, 'bridgethi
 const DESKTHING_ENV_FILE = path.join(LOCAL, 'deskthing-discord-notifications', 'discord.env')
 const ENV_FILE = path.join(DIR, 'discord.env')
 const TOKEN_FILE = path.join(DIR, 'token.json')
+/** The Linux address is only used by the test lab, which runs a pretend Discord. */
+const PIPE =
+  process.platform === 'win32' ? '\\\\?\\pipe\\discord-ipc-' : `${process.env.XDG_RUNTIME_DIR || '/tmp'}/discord-ipc-`
 const SCOPES = ['rpc', 'rpc.notifications.read']
 const REPLY_TIMEOUT_MS = 15000
 const PROMPT_TIMEOUT_MS = 5 * 60000
@@ -144,7 +147,7 @@ class RpcConnection {
 async function openPipe(): Promise<net.Socket | null> {
   for (let n = 0; n < 10; n++) {
     const socket = await new Promise<net.Socket | null>((resolve) => {
-      const s = net.connect(`\\\\?\\pipe\\discord-ipc-${n}`)
+      const s = net.connect(PIPE + n)
       s.once('connect', () => resolve(s))
       s.once('error', () => resolve(null))
     })

@@ -43,18 +43,17 @@ shares the DOM with that app but none of its javascript, and it carries its own
 code and styles. `vite.overlay.config.ts` builds a single inlined iife; keep that
 shape.
 
-Style `overlay/main.tsx` with tailwind classes like the rest of the project.
-`overlay/style.css` is imported with vite's `?inline`, so the compiled css mounts
-into the shadow root as a string. Tailwind scans only `overlay/main.tsx`
-(`source(none)`), so add an `@source` line for every file you split across.
+Styles are plain CSS, imported with vite's `?inline` and mounted into the shadow root by
+`overlay/dom.ts`. `overlay/system.ts` and `system.css` are BridgeThing's own overlay; keep them close
+to the original so they are easy to update.
 
 ### Keep these four from the starter
 
 1. The socket url from the prelude, never one built from `location`.
 2. The `__bridgethingOverlayMounted` guard, so a second injection is a no-op.
 3. The closed shadow root, which keeps your styles and the host app's apart.
-4. Escape-only key handling on the capture phase, active only while something is
-   showing.
+4. Key handling on the capture phase only while something is showing: Enter and Escape for
+   pop-ups (`ui/keys.ts`), Escape for the rest.
 
 You run inside every webapp's page. A crash, a fullscreen paint, or a broad key
 handler takes down all of them.
@@ -68,17 +67,16 @@ handler takes down all of them.
   spawns it while the app is installed and enabled, with or without a Car Thing
   connected.
 
-The two halves talk over the daemon's forward surface: `client.forward` in the
-webapp, `device.send` and `ctx.on('message', ...)` in the extension. The daemon
-delivers a forward while this webapp is the active one on that device.
+The two halves talk over a WebSocket on the PC that the device reaches through
+`client.net` (`shared/link.ts`, `extension/hub.ts`), because the daemon drops forwards to an
+app that is not on screen. PLAN.md lists the rules learned.
 
 Host access belongs in the extension, an ordinary Deno program with `npm:`,
 `jsr:`, and `node:` available. Keep `src/` a view over what it sends. The webapp
-also runs with nothing attached, so check `capabilities.available.forward` and
-give the user something useful when it is false.
+also runs with nothing attached, and then says how to connect.
 
-`manifest.json` starts with `"permissions": ["all"]`. Narrow it to the Deno
-permissions you use before you publish.
+The extension needs `"permissions": ["all"]`: Deno allows Windows named pipes, which Discord
+uses, only with full access.
 
 The `ctx` contract, the permission grammar, the dev loop, and the gotchas:
 `.claude/skills/bridgething/reference/extension.md`.

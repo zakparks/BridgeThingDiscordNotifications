@@ -1,1 +1,0 @@
-{"id":"01a0f0c0-0000-7000-8000-00000000d15c","name":"Discord Lab","version":"0.0.1","overlay":"overlay.js","config":[],"permissions":[],"extension":{"entry":"extension/desktop.mjs","permissions":["all"],"api":1}}

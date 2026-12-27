@@ -47,7 +47,7 @@ One bundle has three parts:
 - **Overlay:** draws pop-ups. It must also draw volume, calls, pairing, connection and voice, because only one overlay can be active. Start from BridgeThing's own overlay in `packages/overlay` (MIT), which has all of these. The starter template has no voice indicator.
 - **List page:** the message list, opened like any other app.
 
-The overlay and page both use the tunnel, through one shared module. `lab/app/link.ts` is the working starting point.
+The overlay and page both use the tunnel, through one shared module. It is `shared/link.ts`.
 
 ### Rules learned from testing
 
@@ -55,7 +55,8 @@ The overlay and page both use the tunnel, through one shared module. `lab/app/li
 2. Send the full current state on every new connection. The overlay is rebuilt whenever the app on screen changes, so a pop-up showing at that moment must be redrawn.
 3. Refuse connections with an `Origin` header and listen only on 127.0.0.1. Serve nothing but the WebSocket.
 4. Catch keys only while a pop-up is showing.
-5. Never write to stdout in the extension. BridgeThing uses it for its own messages.
+5. Expect messages out of order.
+6. Never write to stdout in the extension. BridgeThing uses it for its own messages.
 
 ## What carries over
 
@@ -87,19 +88,23 @@ The client secret stays in a file on the PC, because BridgeThing stores app sett
 **Done when:** a real Discord message arrives in a test client on the PC, with pictures. **Done 2026-12-27:** a webhook message arrived with its avatar, custom emoji and picture within 0.2 s, and the Windows backup worked.
 
 How it works, for phase 2:
-- `shared/link.ts` is the device's end. It says `hello` as `overlay` or `page` and gets the state back. Only the page gets the message list. It hasn't run on BridgeThing yet; it is a rewrite of `lab/app/link.ts`.
+- `shared/link.ts` is the device's end. It says `hello` as `overlay` or `page` and gets the state back. Only the page gets the message list.
 - Pictures are requested by address and arrive separately. The PC only fetches addresses found in current messages.
 - `dismiss` and `engage` carry the pop-up's id, so a repeated press can't close the next one.
 - After `engage`, the PC stops showing that pop-up. The overlay must keep its own copy while the user reads it.
 - `bun run check` needs a `zip` program, which Windows doesn't have. It passes on Linux, where GitHub runs it.
-- `tsconfig.json` leaves out `overlay/`, because BridgeThing's starter file doesn't typecheck. Add it back when it is replaced.
 
 ### 2. Overlay and list page, no device needed
-- [ ] Add pop-ups to BridgeThing's own overlay code, with the current look.
-- [ ] Build the list page: dial scrolling, tap to open, full-screen pictures, clear, send a test.
-- [ ] Turn `lab/drive.mjs` into an automated test, including switching apps during a pop-up.
+- [x] Add pop-ups to BridgeThing's own overlay code, with the current look.
+- [x] Build the list page: dial scrolling, tap to open, full-screen pictures, clear, send a test.
+- [x] Turn `lab/drive.mjs` into an automated test, including switching apps during a pop-up.
 
-**Done when:** the lab test passes and screenshots look right at 800x480.
+**Done when:** the lab test passes and screenshots look right at 800x480. **Done 2026-12-27:** the lab passes from a pretend Discord to the screen, including 450 quick bursts.
+
+What the lab found:
+- **BridgeThing can deliver messages out of order.** Its daemon handles each one in its own task. About 1 in 25 quick bursts left an old state on screen. Every message now has a number, and a state older than the one on screen is ignored.
+- The overlay must catch buttons before the app under it does, including our own list page.
+- Closing a pop-up takes effect on the device at once, so it works even if the PC has gone to sleep.
 
 ### 3. Flash the Car Thing
 Everything up to here leaves DeskThing working. See the next section.
@@ -111,6 +116,7 @@ Everything up to here leaves DeskThing working. See the next section.
 - [ ] Test pop-ups over the launcher, Spotify and another app: text, emoji, pictures, several at once.
 - [ ] Unplug and replug, restart the PC, restart Discord, let the PC sleep.
 - [ ] Check volume, connection and pairing displays still work.
+- [ ] Check that text looks right and standard emoji show. The device's own fonts are unknown.
 - [ ] Check whether BridgeThing's Windows media controls replace Local Audio.
 
 **Done when:** it has been used for a few days without a restart.
@@ -147,13 +153,12 @@ If a flash fails, try again with another cable or USB port. BridgeThing's develo
 
 ## The lab
 
-`lab/` holds the test setup and prototype. It is rough and meant to be replaced in phase 2. The container image is about 29 GB.
+`lab/` runs the built app against BridgeThing's real daemon and desktop core, with Chromium as the screen and a pretend Discord. It checks pop-ups, pictures, buttons, taps, switching apps, the list page and quick bursts. The container image is about 29 GB. Remove it with `docker rmi bt-lab`.
 
 ```sh
-cd lab
-docker build -t bt-lab .
-(cd app && npm install && bash build.sh) && cp app/dist/page.js other/
-docker run --rm --shm-size=1g -v "$PWD:/lab" bt-lab bash /lab/run.sh
+docker build -t bt-lab lab      # once
+cd apps/discord-notifications
+bun run build && bun run lab
 ```
 
-In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` before `docker run` and use `$(pwd -W)` for the folder.
+Pictures of the screen and logs end up in `captures/lab`. To test a newer BridgeThing, change the commit in `lab/Dockerfile` and build the image again.

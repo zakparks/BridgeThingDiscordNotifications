@@ -2,7 +2,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { defineExtension, type Device } from '@bridgething/extension'
-import { PORT, type Notice, type Role, type ToDevice } from '../shared/types.ts'
+import { PORT, picturesIn, type Notice, type Role, type ToDevice } from '../shared/types.ts'
 import { startDiscordRpc } from './discordRpc.ts'
 import { Hub } from './hub.ts'
 import { Inbox } from './inbox.ts'
@@ -16,12 +16,6 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const bundled = (file: string) => [
   path.join(here, file), // installed
   path.join(here, '..', 'public', 'extension', file) // `bun run dev`
-]
-
-const picturesIn = (n: Notice): string[] => [
-  ...(n.avatar ? [n.avatar] : []),
-  ...(n.images ?? []).map((i) => i.url),
-  ...(n.parts ?? []).flatMap((p) => (p.type === 'emoji' ? [p.url] : []))
 ]
 
 let stops: (() => void | Promise<void>)[] = []

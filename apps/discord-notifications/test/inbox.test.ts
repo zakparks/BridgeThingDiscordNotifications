@@ -86,6 +86,15 @@ test('large messages survive being split, mixed together and full of awkward cha
   assert.ok(seen.some((m) => (m as typeof b).text === b.text))
 })
 
+test('messages keep their number, so an overtaken one can be recognised', () => {
+  const seen: [unknown, number][] = []
+  const read = joiner((m, number) => seen.push([m, number]))
+  const [older, newer] = [split('older'), split('newer')]
+  for (const p of [...newer, ...older]) read(p)
+  assert.deepEqual(seen.map(([m]) => m), ['newer', 'older'])
+  assert.ok(seen[0][1] > seen[1][1])
+})
+
 test('maps Windows notification text to title and body', () => {
   const base = { type: 'toast', id: 'x', app: 'Discord', time: 1, existing: false } as const
   assert.deepEqual(toNotice({ ...base, texts: ['Ann (#general)', 'hi', ''] }), {

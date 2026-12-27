@@ -13,7 +13,18 @@ export function link(
   let live = false
   let delay = 500
   let retry: ReturnType<typeof setTimeout> | undefined
-  let read = joiner(onMessage)
+  let read = (_raw: string) => {}
+
+  const newReader = () => {
+    let newest = 0
+    return joiner<ToDevice>((message, number) => {
+      if (message.type === 'state') {
+        if (number < newest) return // overtaken by a newer state
+        newest = number
+      }
+      onMessage(message)
+    })
+  }
 
   const down = () => {
     id = ''
@@ -34,7 +45,7 @@ export function link(
     clearTimeout(retry)
     const mine = crypto.randomUUID()
     id = mine
-    read = joiner(onMessage)
+    read = newReader()
     const ok = await client.net
       .wsOpen({ connectionId: mine, url: `ws://127.0.0.1:${PORT}/`, protocols: null, headers: null })
       .then((r) => r.ok, () => false)

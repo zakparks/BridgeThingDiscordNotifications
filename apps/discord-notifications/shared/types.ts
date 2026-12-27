@@ -47,3 +47,9 @@ export type ToPc =
   | { type: 'test' }
 
 export const PORT = 47391
+
+export const picturesIn = (n: Notice): string[] => [
+  ...(n.avatar ? [n.avatar] : []),
+  ...(n.images ?? []).map((i) => i.url),
+  ...(n.parts ?? []).flatMap((p) => (p.type === 'emoji' ? [p.url] : []))
+]

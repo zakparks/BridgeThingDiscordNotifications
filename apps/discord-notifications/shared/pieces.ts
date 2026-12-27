@@ -4,6 +4,7 @@
  */
 const PIECE_CHARS = 64 * 1024
 
+/** g numbers the messages in the order they were sent, i is the piece's place in its message */
 type Piece = { g: number; i: number; n: number; d: string }
 
 let group = 0
@@ -18,8 +19,12 @@ export function split(message: unknown): string[] {
   })
 }
 
-/** Use a new one for every connection, so half a message is never completed by the next. */
-export function joiner<T>(onMessage: (message: T) => void): (raw: string) => void {
+/**
+ * Pieces and messages can arrive out of order, because BridgeThing's daemon handles each in its own
+ * task. onMessage gets the message's number, to tell which of two is newer.
+ * Use a new joiner for every connection, so half a message is never completed by the next.
+ */
+export function joiner<T>(onMessage: (message: T, number: number) => void): (raw: string) => void {
   const groups = new Map<number, { parts: string[]; missing: number }>()
   return (raw) => {
     const { g, i, n, d } = JSON.parse(raw) as Piece
@@ -29,6 +34,6 @@ export function joiner<T>(onMessage: (message: T) => void): (raw: string) => voi
     entry.parts[i] = d
     if (--entry.missing) return
     groups.delete(g)
-    onMessage(JSON.parse(entry.parts.join('')) as T)
+    onMessage(JSON.parse(entry.parts.join('')) as T, g)
   }
 }

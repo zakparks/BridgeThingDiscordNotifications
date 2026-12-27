@@ -1,0 +1,3 @@
+.popups { position: absolute; inset: 0; font-family: 'Noto Sans', 'Segoe UI', system-ui, sans-serif; }
+/* The overlay lets taps through to the app, except where a pop-up covers it. */
+.popups .layer { pointer-events: auto; }

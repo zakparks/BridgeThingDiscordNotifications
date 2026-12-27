@@ -1,5 +1,4 @@
 import preact from '@preact/preset-vite';
-import tailwindcss from '@tailwindcss/vite';
 import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -25,7 +24,7 @@ function sizeGuard(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [preact(), tailwindcss(), sizeGuard()],
+  plugins: [preact(), sizeGuard()],
   build: {
     target: 'es2022',
     outDir: resolve(import.meta.dirname, 'dist'),

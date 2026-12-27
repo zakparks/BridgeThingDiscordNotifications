@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 #[path = "support/mod.rs"]
 #[allow(dead_code)]
 mod support;
-const APP: &str = "01a0f0c0-0000-7000-8000-00000000d15c";
+const APP: &str = "01a2b99c-2b13-777d-bfea-fb582af6949c";
 const OTHER: &str = "01a0f0c0-0000-7000-8000-0000000000aa";
 
 #[tokio::test(flavor = "multi_thread")]
@@ -30,7 +30,7 @@ async fn lab() {
   let app = mock_app(shell);
   commands::connect(app.state(), Some(url)).await.expect("connect");
   tokio::time::sleep(Duration::from_secs(2)).await;
-  for (zip, ok) in [("/lab/other.zip", None), ("/lab/app.zip", Some(vec!["all".to_owned()]))] {
+  for (zip, ok) in [("/tmp/zips/other.zip", None), ("/tmp/zips/app.zip", Some(vec!["all".to_owned()]))] {
     let r = tokio::time::timeout(DRIVE_DEADLINE, commands::ota_install_webapp(app.state(), app.state(), PathBuf::from(zip), None, ok)).await.unwrap().expect("install");
     eprintln!("LAB installed {zip}: {r:?}");
   }
