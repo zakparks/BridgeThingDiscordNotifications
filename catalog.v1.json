@@ -1,7 +1,7 @@
 {
   "$schema": "https://apps.bridgething.com/schemas/catalog/v1.json",
   "schema": "catalog.v1",
-  "updated_at": "2026-12-28T18:10:08.638Z",
+  "updated_at": "2026-12-28T18:18:36.313Z",
   "repo": {
     "name": "Discord Notifications",
     "description": "Discord notifications for the Car Thing, running BridgeThing.",
@@ -12,7 +12,7 @@
     {
       "id": "01a2b99c-2b13-777d-bfea-fb582af6949c",
       "name": "Discord Notifications",
-      "description": "Pops up Discord messages from your Windows PC over any app, with pictures, custom emoji and avatars. Open it for a list of recent messages.\n\nAfter installing, set the system overlay to Discord Notifications under apps > roles, then connect Discord on your PC (see homepage).",
+      "description": "Pops up Discord messages from your Windows PC over any app, with pictures, custom emoji and avatars. Open it for a list of recent messages.\n\nAfter installing, set the system overlay to Discord Notifications under apps > roles, then open the app's settings to connect Discord.",
       "author": "zakparks",
       "icon": "https://zakparks.github.io/BridgeThingDiscordNotifications/icons/01a2b99c-2b13-777d-bfea-fb582af6949c.svg",
       "screenshots": [
@@ -27,6 +27,30 @@
       "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
       "source": "https://github.com/zakparks/BridgeThingDiscordNotifications",
       "versions": [
+        {
+          "version": "1.1.0",
+          "released_at": "2026-12-28T18:18:35.847Z",
+          "download": {
+            "url": "https://zakparks.github.io/BridgeThingDiscordNotifications/r/01a2b99c-2b13-777d-bfea-fb582af6949c/1.1.0.zip",
+            "size": 85317,
+            "sha256": "f2d4a30f55caa43200556b75e0f5c1559451160f4d81a5a162d760ba258dc0eb"
+          },
+          "settings": {
+            "url": "https://zakparks.github.io/BridgeThingDiscordNotifications/s/01a2b99c-2b13-777d-bfea-fb582af6949c/1.1.0.html",
+            "size": 44254,
+            "sha256": "fc3ffbe8a12890f2c5545b39f2296aac54960466905a550341563fbbaf8b3206"
+          },
+          "permissions": [],
+          "provides_overlay": true,
+          "extension": {
+            "desktop": true,
+            "permissions": [
+              "all"
+            ]
+          },
+          "min_libbridgething_version": "0.17.0",
+          "changelog": "New: guided setup. The app's settings, in BridgeThing on the PC, walk you through connecting Discord and say what's wrong if it doesn't work. The Car Thing tells you when a setup step is missing. There is also a new icon.\n\nSetting up for the first time:\n\n1. On BridgeThing's apps screen, under roles, set the system overlay to Discord Notifications. Without this, messages are listed but nothing pops up.\n2. Open the app's settings and follow the steps there for pictures, custom emoji and avatars. Until then, messages arrive as text only.\n\nYou need the Discord desktop app on a Windows PC, with the Car Thing connected by USB."
+        },
         {
           "version": "1.0.0",
           "released_at": "2026-12-28T17:53:34.960Z",
@@ -49,7 +73,7 @@
             ]
           },
           "min_libbridgething_version": "0.17.0",
-          "changelog": "First release.\n\nAfter installing:\n\n1. On BridgeThing's apps screen, under roles, set the system overlay to Discord Notifications. Without this, messages are listed but nothing pops up.\n2. For pictures, custom emoji and avatars, connect Discord on your PC. It's a one-time setup that takes a few minutes, and the steps are on the homepage. Until then, messages arrive as text only.\n\nYou need the Discord desktop app on a Windows PC, with the Car Thing connected by USB."
+          "changelog": "First release."
         }
       ]
     }
