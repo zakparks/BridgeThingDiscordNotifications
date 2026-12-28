@@ -48,22 +48,15 @@ This connects to the Discord app on your PC. Discord only allows it for a Discor
 
 If you used the DeskThing version on this PC, your details are copied over. You only need to approve the prompt in Discord.
 
-1. In the [Discord Developer Portal](https://discord.com/developers/applications), select **New Application** and give it any name.
-2. On its **OAuth2** page, add the redirect `http://localhost` and save. No port is needed.
-3. On the same page, copy the **Client ID**, then reset and copy the **Client Secret**.
-4. Press <kbd>Win</kbd>+<kbd>R</kbd> and run:
-   ```
-   notepad %LOCALAPPDATA%\bridgething-discord-notifications\discord.env
-   ```
-   The app creates this file, with blanks to fill in, the first time it runs.
-5. Paste your values straight after the equals signs, then save:
-   ```
-   CLIENT_ID=your client ID
-   CLIENT_SECRET=your client secret
-   ```
-6. In BridgeThing, open Discord Notifications on the apps screen. Under **native extension**, turn the switch off and on again. Then approve the prompt that appears in Discord.
+1. In BridgeThing on the PC, open Discord Notifications on the apps screen, then its **settings**.
+2. Select **Open developer page**, then **New Application**, and give it any name.
+3. On its **OAuth2** page, add the redirect `http://localhost` and save. No port is needed.
+4. Copy the **Client ID** and the **Client Secret** from that page into BridgeThing. You may need to reset the secret to see it.
+5. Select **Connect**, then approve the prompt that appears in Discord.
 
-Treat the client secret like a password. The app keeps it, and your Discord sign-in (`token.json`), in that folder on your PC. They aren't BridgeThing settings because BridgeThing stores app settings on the Car Thing.
+The settings page shows when it's connected, or what went wrong.
+
+Treat the client secret like a password. The app keeps it, and your Discord sign-in, on your PC in `%LOCALAPPDATA%\bridgething-discord-notifications`. It is never sent to the Car Thing.
 
 ## On the Car Thing
 
@@ -81,8 +74,8 @@ The app's settings, in BridgeThing on the PC, let you turn pop-ups off, change h
 | No messages at all | Check that Discord shows its own desktop notification. It doesn't for muted chats, on Do Not Disturb, or for the chat you're looking at. |
 | The app stays on "Connecting…" | Make sure BridgeThing is running on the PC, the Car Thing is connected by USB, and **native extension** is on for this app. |
 | The app says Windows is blocking access | Open Windows **Settings > Privacy & security > Notifications** and allow desktop apps. |
-| Messages are text only | Check `discord.env` and make sure Discord is running, then turn **native extension** off and on. |
-| You declined or missed the Discord prompt | Turn **native extension** off and on to be asked again. |
+| Messages are text only | Open the app's settings in BridgeThing on the PC. They show whether Discord is connected, and why not. |
+| You declined or missed the Discord prompt | Select **Try again** in the app's settings. |
 | An overlay problem affects other apps | Set **system overlay** back to the built-in one. |
 
 ### Good to know
@@ -102,7 +95,7 @@ BridgeThing runs the PC side of an app in Deno, which can limit what the app may
 
 See [docs/development.md](docs/development.md) for how it works, the commands and the test lab.
 
-Not affiliated with Discord, Spotify or BridgeThing.
+Discord's name and logo belong to Discord. This project is not affiliated with Discord, Spotify or BridgeThing.
 
 ## License
 
