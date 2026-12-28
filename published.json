@@ -1,0 +1,15 @@
+{
+  "01a2b99c-2b13-777d-bfea-fb582af6949c": {
+    "1.0.0": {
+      "released_at": "2026-12-28T17:53:34.960Z",
+      "sha256": "7ec51214a94924a5981e94025965830db071e389f5c6f7dc3c6d6d1d876da94f",
+      "size": 81934,
+      "file": "r/01a2b99c-2b13-777d-bfea-fb582af6949c/1.0.0.zip",
+      "settings": {
+        "file": "s/01a2b99c-2b13-777d-bfea-fb582af6949c/1.0.0.html",
+        "size": 39099,
+        "sha256": "a116ee077eaacd2fbd8176ec68f12a5a5e17c24efc4010a92e1eee06c62670f5"
+      }
+    }
+  }
+}

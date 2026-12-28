@@ -1,0 +1,58 @@
+{
+  "$schema": "https://apps.bridgething.com/schemas/catalog/v1.json",
+  "schema": "catalog.v1",
+  "updated_at": "2026-12-28T17:53:35.046Z",
+  "repo": {
+    "name": "Discord Notifications",
+    "description": "Discord notifications for the Car Thing, running BridgeThing.",
+    "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+    "icon": "https://zakparks.github.io/BridgeThingDiscordNotifications/icons/01a2b99c-2b13-777d-bfea-fb582af6949c.svg"
+  },
+  "apps": [
+    {
+      "id": "01a2b99c-2b13-777d-bfea-fb582af6949c",
+      "name": "Discord Notifications",
+      "description": "Pops up Discord messages from your Windows PC over whatever is on the Car Thing, with pictures, custom emoji and avatars.",
+      "author": "zakparks",
+      "icon": "https://zakparks.github.io/BridgeThingDiscordNotifications/icons/01a2b99c-2b13-777d-bfea-fb582af6949c.svg",
+      "screenshots": [
+        "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/01-picture.png",
+        "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/02-popup.png",
+        "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/03-list.png",
+        "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/04-fullscreen.png"
+      ],
+      "categories": [
+        "tools"
+      ],
+      "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+      "source": "https://github.com/zakparks/BridgeThingDiscordNotifications",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "released_at": "2026-12-28T17:53:34.960Z",
+          "download": {
+            "url": "https://zakparks.github.io/BridgeThingDiscordNotifications/r/01a2b99c-2b13-777d-bfea-fb582af6949c/1.0.0.zip",
+            "size": 81934,
+            "sha256": "7ec51214a94924a5981e94025965830db071e389f5c6f7dc3c6d6d1d876da94f"
+          },
+          "settings": {
+            "url": "https://zakparks.github.io/BridgeThingDiscordNotifications/s/01a2b99c-2b13-777d-bfea-fb582af6949c/1.0.0.html",
+            "size": 39099,
+            "sha256": "a116ee077eaacd2fbd8176ec68f12a5a5e17c24efc4010a92e1eee06c62670f5"
+          },
+          "permissions": [],
+          "provides_overlay": true,
+          "extension": {
+            "desktop": true,
+            "permissions": [
+              "all"
+            ]
+          },
+          "min_libbridgething_version": "0.17.0",
+          "changelog": "First release. Discord messages pop up over any app on the Car Thing, with pictures, custom emoji and avatars, and stay in a list you can scroll through."
+        }
+      ]
+    }
+  ],
+  "recommended_sources": []
+}
