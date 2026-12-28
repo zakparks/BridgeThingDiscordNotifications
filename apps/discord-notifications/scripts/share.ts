@@ -21,7 +21,7 @@ function walk(dir: string): void {
   for (const entry of readdirSync(dir)) {
     const abs = join(dir, entry);
     if (statSync(abs).isDirectory()) walk(abs);
-    else files[relative(distDir, abs)] = new Uint8Array(readFileSync(abs));
+    else files[relative(distDir, abs).replaceAll('\\', '/')] = new Uint8Array(readFileSync(abs));
   }
 }
 walk(distDir);
