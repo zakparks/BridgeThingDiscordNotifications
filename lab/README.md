@@ -10,7 +10,7 @@ It is not a service. It starts, runs the test in a few minutes and removes itsel
 
 ## Start it
 
-Needs Docker, about 60 GB of free disk space while building, and an internet connection. Building compiles BridgeThing from source, so it takes a while, but only once. The image is about 29 GB.
+Needs Docker, at least 30 GB of free disk space, and an internet connection. Building compiles BridgeThing from source, so it takes a while, but only once. The image is about 29 GB.
 
 From the main folder:
 
