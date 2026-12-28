@@ -3,7 +3,12 @@
   "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
   "source": "https://github.com/zakparks/BridgeThingDiscordNotifications",
   "icon": null,
-  "screenshots": [],
+  "screenshots": [
+    "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/01-picture.png",
+    "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/03-list.png",
+    "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/02-popup.png",
+    "https://zakparks.github.io/BridgeThingDiscordNotifications/screenshots/01a2b99c-2b13-777d-bfea-fb582af6949c/04-fullscreen.png"
+  ],
   "categories": [
     "tools"
   ],
