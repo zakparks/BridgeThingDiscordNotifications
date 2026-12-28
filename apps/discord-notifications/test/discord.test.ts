@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { noticeFromRpc, parseContent } from '../extension/discordMessage.ts'
-import { createEnvFile, encodeFrame, frameReader, parseEnv } from '../extension/discordRpc.ts'
+import { createEnvFile, encodeFrame, frameReader, parseEnv, withCredentials } from '../extension/discordRpc.ts'
 
 const photo = {
   filename: 'cat.jpg', content_type: 'image/jpeg', width: 4080, height: 3072,
@@ -69,6 +69,14 @@ test('frames survive being split and joined', () => {
 test('env file needs both values', () => {
   assert.equal(parseEnv('CLIENT_ID=1\r\nCLIENT_SECRET=\r\nREDIRECT_URI=http://localhost\r\n'), null)
   assert.deepEqual(parseEnv('CLIENT_ID=1\r\nCLIENT_SECRET=s\r\n'), { id: '1', secret: 's', redirect: 'http://localhost' })
+})
+
+test('new details replace the old ones and leave the rest of the file alone', () => {
+  const before = '# note\r\nCLIENT_ID=\r\nCLIENT_SECRET=old\r\nWEBHOOK_URL=keep\r\n'
+  const after = withCredentials(before, '123', "a$&b$'")
+  assert.deepEqual(parseEnv(after), { id: '123', secret: "a$&b$'", redirect: 'http://localhost' })
+  assert.ok(after.startsWith('# note') && after.includes('WEBHOOK_URL=keep'))
+  assert.equal(withCredentials('', '1', 's'), 'CLIENT_ID=1\nCLIENT_SECRET=s\n')
 })
 
 test('a blank env file is created once and never overwritten', () => {

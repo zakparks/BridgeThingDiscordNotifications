@@ -22,8 +22,10 @@ export type ViewState = {
   queued: number
   /** Problem on the PC, in words the user can act on */
   problem: string | null
-  /** Only sent to the list page */
+  /** The rest is only sent to the list page */
   items?: Notice[]
+  /** What the user still has to do on the PC, if anything */
+  todo?: 'overlay' | 'discord' | null
 }
 
 /** The overlay only needs pop-ups. The page also gets the message list. */

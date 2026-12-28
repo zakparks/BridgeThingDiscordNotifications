@@ -31,7 +31,9 @@ net.createServer((socket) => {
       buffer = buffer.subarray(end)
       if (op === 0) socket.write(frame(1, { cmd: 'DISPATCH', evt: 'READY', data: {} }))
       else if (op === 1) {
-        socket.write(frame(1, { cmd: m.cmd, evt: null, nonce: m.nonce, data: {} }))
+        // The permission prompt takes a moment to answer.
+        const data = m.cmd === 'AUTHORIZE' ? { code: 'lab' } : {}
+        setTimeout(() => socket.write(frame(1, { cmd: m.cmd, evt: null, nonce: m.nonce, data })), m.cmd === 'AUTHORIZE' ? 700 : 0)
         if (m.cmd === 'SUBSCRIBE') clients.add(socket)
       }
     }
@@ -50,9 +52,19 @@ http.createServer((req, res) => {
   })
 }).listen(47400, '127.0.0.1')
 
-// cdn.discordapp.com points here in the container's hosts file.
+// cdn.discordapp.com and discord.com point here in the container's hosts file.
 const tls = { key: readFileSync('/tmp/key.pem'), cert: readFileSync('/tmp/cert.pem') }
 https.createServer(tls, (req, res) => {
+  if (req.url === '/api/oauth2/token') {
+    let body = ''
+    req.on('data', (c) => (body += c))
+    req.on('end', () => {
+      const ok = new URLSearchParams(body).get('client_secret') === 'right-secret'
+      res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' })
+      res.end(JSON.stringify(ok ? { access_token: 'lab', refresh_token: 'lab', expires_in: 604800 } : { error: 'invalid_client' }))
+    })
+    return
+  }
   const name = new URL(req.url, 'https://x').pathname.split('/').pop()
   try {
     const body = readFileSync(`/tmp/art/${name.replace(/\.\w+$/, '')}.png`)

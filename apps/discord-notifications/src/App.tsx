@@ -38,6 +38,14 @@ export function App({ feed }: { feed: Feed }) {
   const [image, setImage] = useState<string | null>(null)
   const list = useRef<HTMLDivElement>(null)
 
+  // The overlay connects a moment after the page, so don't complain straight away.
+  const [showTodo, setShowTodo] = useState(false)
+  const noOverlay = state?.todo === 'overlay'
+  useEffect(() => {
+    if (!noOverlay) return setShowTodo(false)
+    const timer = setTimeout(() => setShowTodo(true), EXPLAIN_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [noOverlay])
   useEffect(() => setNow(Date.now()), [state])
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000)
@@ -72,12 +80,21 @@ export function App({ feed }: { feed: Feed }) {
     <FeedProvider value={feed}>
       <div class="screen">
         {state?.problem && <div class="problem">{state.problem}</div>}
+        {!state?.problem && showTodo && (
+          <div class="problem">
+            Pop-ups are off. In BridgeThing on your PC, go to apps &gt; roles and set the system overlay to Discord
+            Notifications.
+          </div>
+        )}
         {!state ? (
           <Connecting />
         ) : items.length === 0 ? (
           <div class="empty">
             <p>No new messages</p>
             <button class="action" onClick={() => feed.send({ type: 'test' })}>Send a test</button>
+            {state.todo === 'discord' && (
+              <p class="hint">For pictures, emoji and avatars, open this app's settings in BridgeThing on your PC.</p>
+            )}
           </div>
         ) : (
           <>

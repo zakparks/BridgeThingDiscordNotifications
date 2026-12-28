@@ -22,7 +22,7 @@ export class Inbox {
   }
 
   /** What the device may see. Hidden text is removed here, so it never leaves the PC. */
-  state(): Required<ViewState> {
+  state(): ViewState & { items: Notice[] } {
     const mask = (n: Notice): Notice =>
       this.settings.hideText ? { ...n, body: 'New message', parts: undefined, images: undefined } : n
     return {

@@ -103,6 +103,19 @@ const message = (title, content, picture) =>
     })
   })
 
+const setup = async (body) =>
+  (await fetch('http://127.0.0.1:47391/setup', { method: body ? 'POST' : 'GET', headers: { 'x-discord-notifications': '1' }, body: body && JSON.stringify(body) })).json()
+const step = async () => (await setup().catch(() => null))?.discord.step
+
+console.log('\nFirst-time setup')
+await expect('it asks to be set up', async () => (await step()) === 'setup', 15000)
+await setup({ action: 'save', id: '100000000000000000', secret: 'wrong-secret' })
+await expect('it waits for approval in Discord', async () => (await step()) === 'approve')
+await expect('a wrong secret is reported', async () => /invalid_client/.test((await setup()).discord.reason))
+await sleep(6000)
+check('and still is after trying again', /invalid_client/.test((await setup()).discord.reason))
+await setup({ action: 'save', id: '100000000000000000', secret: 'right-secret' })
+await expect('the right one connects', async () => (await step()) === 'connected')
 await expect('Discord is connected', async () => (await (await fetch('http://127.0.0.1:47400/')).text()) === '1', 15000)
 await expect('another app is on screen', async () => (await seen()) === '')
 await sleep(1500)

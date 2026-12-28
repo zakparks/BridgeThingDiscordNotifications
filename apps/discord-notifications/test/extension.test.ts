@@ -1,10 +1,11 @@
 // Runs the built extension, so build first. Uses an empty folder: it never signs in to Discord.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { SETUP_HEADER } from '../shared/setup.ts'
 import { connect, sleep, startExtension, until } from './fake-host.ts'
 
 const PORT = 47392
@@ -72,6 +73,55 @@ test('the built extension, from start to stop', async () => {
     assert.deepEqual(ext.badLines, [])
     page.close()
     second.close()
+    await sleep(100)
+  } finally {
+    ext.kill()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('setup from the settings page', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'discord-ext-'))
+  const env = path.join(dir, 'discord.env')
+  const token = path.join(dir, 'token.json')
+  const ext = startExtension({ port: PORT, dir })
+  const setup = async (body?: object, headers: Record<string, string> = { [SETUP_HEADER]: '1' }) => {
+    const res = await fetch(`http://127.0.0.1:${PORT}/setup`, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) })
+    const text = await res.text()
+    return { status: res.status, answer: text ? JSON.parse(text) : null }
+  }
+  try {
+    await ext.ready()
+    ext.plugIn()
+    assert.deepEqual((await setup()).answer, { discord: { step: 'setup' }, popups: false })
+
+    // The list page learns what is left to do.
+    const page = await connect(PORT, 'page')
+    assert.equal(page.last().todo, 'overlay')
+    const overlay = await connect(PORT, 'overlay')
+    await until('the next step', () => page.last().todo === 'discord')
+    assert.equal((await setup()).answer.popups, true)
+    overlay.close()
+    await until('the missing overlay to be noticed', () => page.last().todo === 'overlay')
+
+    // Websites can't use it.
+    assert.equal((await setup(undefined, {})).status, 403)
+    assert.equal((await setup(undefined, { [SETUP_HEADER]: '1', origin: 'https://example.com' })).status, 403)
+
+    const secret = 'not-a-real-value'
+    assert.equal((await setup({ action: 'save', id: 'abc', secret })).status, 400)
+    assert.equal((await setup({ action: 'save', id: '100000000000000000', secret: 'two\nlines-of-text' })).status, 400)
+    assert.ok(!readFileSync(env, 'utf8').includes('abc'))
+    writeFileSync(token, '{}')
+    const saved = await setup({ action: 'save', id: ' 100000000000000000 ', secret })
+    assert.notEqual(saved.answer.discord.step, 'setup')
+    assert.match(readFileSync(env, 'utf8'), /^CLIENT_ID=100000000000000000$/m)
+    assert.ok(!existsSync(token), 'the old sign-in is gone')
+    await until('the page to be told', () => page.last().todo !== 'discord')
+    assert.ok(!JSON.stringify([page.states, ext.logs, saved, await setup()]).includes(secret))
+
+    page.close()
+    assert.equal(await ext.stop(), 0)
     await sleep(100)
   } finally {
     ext.kill()

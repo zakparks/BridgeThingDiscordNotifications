@@ -1,10 +1,11 @@
 import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
+import type { DiscordStatus } from '../shared/setup.ts'
 import type { Notice } from '../shared/types.ts'
 import { noticeFromRpc, type RpcNotification } from './discordMessage.ts'
 
@@ -25,7 +26,7 @@ const DAY_MS = 86400000
 
 type Handlers = {
   onNotice: (notice: Notice) => void
-  onLive: (live: boolean) => void
+  onStatus: (status: DiscordStatus) => void
   log: (message: string) => void
 }
 type Credentials = { id: string; secret: string; redirect: string }
@@ -44,6 +45,34 @@ function isFilledIn(file: string): boolean {
   } catch {
     return false
   }
+}
+
+/** Fills in new details and keeps every other line. Returns the new text of the file. */
+export function withCredentials(text: string, id: string, secret: string): string {
+  for (const [key, value] of [['CLIENT_ID', id], ['CLIENT_SECRET', secret]]) {
+    const line = new RegExp(`^[ \\t]*${key}[ \\t]*=.*$`, 'm')
+    // A function, because $ has a meaning in replacement text.
+    if (line.test(text)) text = text.replace(line, () => `${key}=${value}`)
+    else text += `${text && !text.endsWith('\n') ? '\n' : ''}${key}=${value}\n`
+  }
+  return text
+}
+
+/** Returns what is wrong, in words for the user, or null if the details were saved. */
+export function saveCredentials(id: string, secret: string): string | null {
+  if (!/^\d{15,25}$/.test(id)) return "That client ID doesn't look right. It is a long number."
+  if (!/^[\w.~-]{8,200}$/.test(secret)) return "That client secret doesn't look right. Copy it again from Discord."
+  let text = ''
+  try {
+    text = readFileSync(ENV_FILE, 'utf8')
+  } catch {
+    // A new file.
+  }
+  mkdirSync(DIR, { recursive: true })
+  writeFileSync(ENV_FILE, withCredentials(text, id, secret))
+  // The saved sign-in may belong to another Discord app.
+  rmSync(TOKEN_FILE, { force: true })
+  return null
 }
 
 /** Gives new users a blank file to fill in. Never touches an existing one. Returns whether it made one. */
@@ -156,7 +185,7 @@ async function openPipe(): Promise<net.Socket | null> {
   return null
 }
 
-async function requestToken(c: Credentials, grant: Record<string, string>): Promise<Token> {
+async function requestToken(c: Credentials, grant: Record<string, string>, stopped: () => boolean): Promise<Token> {
   const res = await fetch('https://discord.com/api/oauth2/token', {
     method: 'POST',
     body: new URLSearchParams({ client_id: c.id, client_secret: c.secret, ...grant }),
@@ -164,6 +193,7 @@ async function requestToken(c: Credentials, grant: Record<string, string>): Prom
   })
   const body = (await res.json().catch(() => ({}))) as Token & { error?: string }
   if (!res.ok || !body.access_token) throw new Error(`Token request: HTTP ${res.status} ${body.error ?? ''}`)
+  if (stopped()) throw new Error('stopped')
   mkdirSync(DIR, { recursive: true })
   writeFileSync(TOKEN_FILE, JSON.stringify(body))
   return body
@@ -178,8 +208,8 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
   let connection: RpcConnection | null = null
   let retry: NodeJS.Timeout | null = null
   let delay = 5000
-  // Ask in Discord at most once per run, so a declined prompt doesn't keep coming back.
-  let prompted = false
+  /** Why signing in failed. Ask in Discord at most once per run, so a declined prompt doesn't keep coming back. */
+  let refused = ''
   let lastLog = ''
   const log = (message: string) => {
     if (message !== lastLog) h.log(message)
@@ -188,7 +218,7 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
 
   let credentials: Credentials | null = null
   try {
-    createEnvFile(ENV_FILE, isFilledIn(DESKTHING_ENV_FILE) ? [DESKTHING_ENV_FILE] : envTemplates)
+    createEnvFile(ENV_FILE, !process.env.DISCORD_NOTIFICATIONS_DIR && isFilledIn(DESKTHING_ENV_FILE) ? [DESKTHING_ENV_FILE] : envTemplates)
   } catch (e) {
     h.log(`couldn't create ${ENV_FILE}: ${(e as Error).message}`)
   }
@@ -198,7 +228,8 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
     // Not set up. Windows notifications still work.
   }
   if (!credentials) {
-    log(`not set up (fill in ${ENV_FILE}), using Windows notifications`)
+    log(`not set up (use the app's settings, or fill in ${ENV_FILE}), using Windows notifications`)
+    h.onStatus({ step: 'setup' })
     return () => {}
   }
   const creds = credentials
@@ -213,7 +244,7 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
       // First run.
     }
     const refresh = () =>
-      requestToken(creds, { grant_type: 'refresh_token', refresh_token: token!.refresh_token! })
+      requestToken(creds, { grant_type: 'refresh_token', refresh_token: token!.refresh_token! }, () => stopped)
 
     if (token?.refresh_token && age > (token.expires_in ?? 0) * 1000 - DAY_MS) {
       token = await refresh().catch(() => token)
@@ -225,16 +256,19 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
         log(`saved sign-in was refused: ${(e as Error).message}`)
       }
     }
-    if (prompted) throw new Error('permission is needed; restart BridgeThing on the PC to be asked again')
-    prompted = true
+    if (refused) throw new Error(refused)
     log('approve the prompt in Discord')
-    const { code } = await c.call('AUTHORIZE', { client_id: creds.id, scopes: SCOPES }, {}, PROMPT_TIMEOUT_MS)
-    const fresh = await requestToken(creds, {
-      grant_type: 'authorization_code',
-      code,
-      redirect_uri: creds.redirect
-    })
-    await c.call('AUTHENTICATE', { access_token: fresh.access_token })
+    h.onStatus({ step: 'approve' })
+    try {
+      const { code } = await c.call('AUTHORIZE', { client_id: creds.id, scopes: SCOPES }, {}, PROMPT_TIMEOUT_MS)
+      h.onStatus({ step: 'connecting' })
+      const grant = { grant_type: 'authorization_code', code, redirect_uri: creds.redirect }
+      const fresh = await requestToken(creds, grant, () => stopped)
+      await c.call('AUTHENTICATE', { access_token: fresh.access_token })
+    } catch (e) {
+      refused = `Signing in failed: ${(e as Error).message}`
+      throw new Error(refused)
+    }
   }
 
   async function run() {
@@ -256,24 +290,25 @@ export function startDiscordRpc(envTemplates: string[], h: Handlers): () => void
       await c.call('SUBSCRIBE', {}, { evt: 'NOTIFICATION_CREATE' })
       if (stopped) return
       delay = 5000
-      h.onLive(true)
+      h.onStatus({ step: 'connected' })
       log('connected')
       throw new Error(await c.closed)
     } finally {
       c.close()
       connection = null
-      if (!stopped) h.onLive(false)
     }
   }
 
   const loop = () => {
     run().catch((e: Error) => {
       if (stopped) return
+      h.onStatus({ step: 'failed', reason: e.message })
       log(`${e.message}. Using Windows notifications for now`)
       retry = setTimeout(loop, delay)
       delay = Math.min(delay * 2, 60000)
     })
   }
+  h.onStatus({ step: 'connecting' })
   loop()
 
   return () => {

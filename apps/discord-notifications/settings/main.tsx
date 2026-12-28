@@ -1,6 +1,7 @@
 import { ConfigForm, closeSettings, type ConfigFormHandle } from '@bridgething/client/form'
 import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Setup } from './setup.tsx'
 import './style.css'
 
 function Settings() {
@@ -10,9 +11,8 @@ function Settings() {
   return (
     <main>
       <h1>Discord Notifications</h1>
-      <p className="hint">
-        Your Discord app's details stay on the PC, in %LOCALAPPDATA%\bridgething-discord-notifications\discord.env
-      </p>
+      <Setup />
+      <h2>Settings</h2>
       <ConfigForm ref={form} />
       <div className="row">
         <button type="button" onClick={() => closeSettings(form.current).catch((e: unknown) => setStatus(String(e)))}>
