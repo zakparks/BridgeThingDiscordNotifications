@@ -2,7 +2,7 @@
   "id": "01a2b99c-2b13-777d-bfea-fb582af6949c",
   "name": "Discord Notifications",
   "version": "1.0.0",
-  "description": "Pops up Discord messages from your Windows PC over whatever is on the Car Thing, with pictures, custom emoji and avatars.",
+  "description": "Pops up Discord messages from your Windows PC over any app, with pictures, custom emoji and avatars. Open it for a list of recent messages.\n\nAfter installing, set the system overlay to Discord Notifications under apps > roles, then connect Discord on your PC (see homepage).",
   "settings": "settings.html",
   "config": [
     {
