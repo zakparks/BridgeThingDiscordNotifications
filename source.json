@@ -2,7 +2,7 @@
   "name": "Discord Notifications",
   "description": "Discord notifications for the Car Thing, running BridgeThing.",
   "homepage": "https://github.com/zakparks/BridgeThingDiscordNotifications",
-  "icon": null,
+  "icon": "https://zakparks.github.io/BridgeThingDiscordNotifications/icons/01a2b99c-2b13-777d-bfea-fb582af6949c.svg",
   "base_url": "https://zakparks.github.io/BridgeThingDiscordNotifications",
   "recommended_sources": []
 }

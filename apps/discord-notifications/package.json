@@ -1,7 +1,7 @@
 {
   "name": "discord-notifications",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,8 @@
     "pc-test": "deno run -A --no-check scripts/pc-test.ts",
     "webhook": "node scripts/webhook-test.mjs",
     "toast": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/send-toast.ps1",
-    "lab": "node ../../lab/start.mjs"
+    "lab": "node ../../lab/start.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@bridgething/client": "^0.17.0",

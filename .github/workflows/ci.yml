@@ -26,3 +26,7 @@ jobs:
         env:
           CHECK_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: bun run check
+
+      - name: typecheck and test
+        working-directory: apps/discord-notifications
+        run: bun run typecheck && bun run test

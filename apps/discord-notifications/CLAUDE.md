@@ -69,7 +69,7 @@ handler takes down all of them.
 
 The two halves talk over a WebSocket on the PC that the device reaches through
 `client.net` (`shared/link.ts`, `extension/hub.ts`), because the daemon drops forwards to an
-app that is not on screen. PLAN.md lists the rules learned.
+app that is not on screen. `docs/development.md` lists the rules learned.
 
 Host access belongs in the extension, an ordinary Deno program with `npm:`,
 `jsr:`, and `node:` available. Keep `src/` a view over what it sends. The webapp
