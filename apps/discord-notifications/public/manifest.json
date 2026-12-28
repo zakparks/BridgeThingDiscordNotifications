@@ -2,7 +2,7 @@
   "id": "01a2b99c-2b13-777d-bfea-fb582af6949c",
   "name": "Discord Notifications",
   "version": "1.0.0",
-  "description": "Pops up Discord messages from your Windows PC over whatever is on the Car Thing, with pictures, custom emoji and avatars.\n\nOpen the app for a list of recent messages. Turn the dial to scroll, tap a message to open it, and tap a picture to fill the screen.\n\nAfter installing:\n1. On BridgeThing's apps screen, under roles, set the system overlay to Discord Notifications. Without this, messages are listed but nothing pops up.\n2. Connect Discord on your PC for pictures, custom emoji and avatars. It's a one-time setup that takes a few minutes. Until then, messages arrive as text only. Select homepage above for the steps.\n\nYou need the Discord desktop app on a Windows PC, with the Car Thing connected to it by USB. BridgeThing warns that the app wants full access to your PC, because Windows only allows connecting to the Discord app that way.",
+  "description": "Pops up Discord messages from your Windows PC over any app, with pictures, custom emoji and avatars. Open it for a list of recent messages.\n\nAfter installing, set the system overlay to Discord Notifications under apps > roles, then connect Discord on your PC (see homepage).",
   "settings": "settings.html",
   "config": [
     {
