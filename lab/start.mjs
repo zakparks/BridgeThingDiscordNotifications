@@ -1,5 +1,5 @@
 // Runs the lab test. Needs Docker, the bt-lab image and a built app:
-//   docker build -t bt-lab lab && bun run build && bun run lab
+// see README.md.
 // Logs and pictures of the screen end up in captures/lab.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'

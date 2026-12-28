@@ -54,15 +54,7 @@ Windows toasts ─────┘                                      │
 
 ## The lab
 
-`lab/` runs the built app against BridgeThing's real daemon and desktop core, with Chromium as the screen and a pretend Discord. The container image is about 29 GB and takes a while to build. Remove it with `docker rmi bt-lab`.
-
-```sh
-docker build -t bt-lab lab      # once
-cd apps/discord-notifications
-bun run build && bun run lab
-```
-
-Pictures of the screen and logs end up in `captures/lab`. To test a newer BridgeThing, change the commit in `lab/Dockerfile` and build the image again.
+`lab/` runs the built app against BridgeThing's real daemon and desktop core, with Chromium as the screen and a pretend Discord. See [lab/README.md](../lab/README.md) for how to build it, run it, remove it, and use it for other apps.
 
 ## Releasing
 
